@@ -1,0 +1,238 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "ملف المستخدم، تفضيلاته، إحصائياته، الباقة، وعداد الحصة اليومية",
+      "type": "object",
+      "properties": {
+        "displayName": { "type": "string", "description": "الاسم الكامل للمستخدم" },
+        "email": { "type": "string", "description": "البريد الإلكتروني من Google" },
+        "photoUrl": { "type": "string", "description": "رابط صورة الملف الشخصي الاختياري" },
+        "planTier": { "type": "string", "enum": ["free", "pro"], "description": "مستوى الباقة (غير قابل للتعديل من العميل)" },
+        "themeMode": { "type": "string", "enum": ["system", "light", "dark"], "description": "تفضيل المظهر" },
+        "languageCode": { "type": "string", "enum": ["ar", "en"], "description": "رمز اللغة" },
+        "educationLevel": { "type": "string", "description": "المستوى التعليمي" },
+        "favoriteSubjects": { "type": "array", "description": "المواد المفضلة بحد أقصى 12" },
+        "completedLessonsCount": { "type": "integer", "description": "عدد الدروس المكتملة" },
+        "streakDays": { "type": "integer", "description": "سلسلة أيام التعلم المتواصل" },
+        "dailyAiCount": { "type": "integer", "description": "عدد أسئلة الذكاء الاصطناعي اليومية المستخدمة" },
+        "dailyQuizCount": { "type": "integer", "description": "عدد الاختبارات اليومية المنشأة" },
+        "dailyAnalysisCount": { "type": "integer", "description": "عدد تحليلات الصور والملفات اليومية" },
+        "quotaDate": { "type": "string", "description": "تاريخ عداد الحصة بصيغة YYYY-MM-DD" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "FieldValue.serverTimestamp()" }
+      },
+      "required": [
+        "displayName",
+        "email",
+        "planTier",
+        "themeMode",
+        "educationLevel",
+        "favoriteSubjects",
+        "completedLessonsCount",
+        "streakDays",
+        "dailyAiCount",
+        "dailyQuizCount",
+        "dailyAnalysisCount",
+        "quotaDate",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Conversation": {
+      "title": "Conversation",
+      "description": "محادثة المعلم الذكي",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "subject": { "type": "string" },
+        "lastMessagePreview": { "type": "string" },
+        "messageCount": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "FieldValue.serverTimestamp()" }
+      },
+      "required": ["title", "subject", "lastMessagePreview", "messageCount", "createdAt", "updatedAt"]
+    },
+    "ChatMessage": {
+      "title": "ChatMessage",
+      "description": "رسالة داخل محادثة المعلم الذكي",
+      "type": "object",
+      "properties": {
+        "role": { "type": "string", "enum": ["user", "model"] },
+        "content": { "type": "string" },
+        "subject": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "FieldValue.serverTimestamp()" }
+      },
+      "required": ["role", "content", "createdAt"]
+    },
+    "AnalyzedDocument": {
+      "title": "AnalyzedDocument",
+      "description": "سجل تحليل صورة أو ملف PDF",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "subject": { "type": "string" },
+        "sourceType": { "type": "string", "enum": ["image", "pdf"] },
+        "analysisMode": { "type": "string" },
+        "extractedText": { "type": "string" },
+        "summary": { "type": "string" },
+        "explanation": { "type": "string" },
+        "keyPoints": { "type": "array" },
+        "pageCount": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "FieldValue.serverTimestamp()" }
+      },
+      "required": [
+        "title",
+        "sourceType",
+        "analysisMode",
+        "extractedText",
+        "summary",
+        "explanation",
+        "keyPoints",
+        "pageCount",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "QuizRecord": {
+      "title": "QuizRecord",
+      "description": "اختبار ذكي ونتائجه وتصحيحه",
+      "type": "object",
+      "properties": {
+        "subject": { "type": "string" },
+        "topic": { "type": "string" },
+        "difficulty": { "type": "string", "enum": ["easy", "medium", "hard"] },
+        "questionTypes": { "type": "array" },
+        "questionCount": { "type": "integer" },
+        "questions": { "type": "array" },
+        "userAnswers": { "type": "array" },
+        "score": { "type": "integer" },
+        "percentage": { "type": "integer" },
+        "levelLabel": { "type": "string" },
+        "finished": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "FieldValue.serverTimestamp()" }
+      },
+      "required": [
+        "subject",
+        "topic",
+        "difficulty",
+        "questionTypes",
+        "questionCount",
+        "questions",
+        "userAnswers",
+        "score",
+        "percentage",
+        "levelLabel",
+        "finished",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Flashcard": {
+      "title": "Flashcard",
+      "description": "بطاقة مراجعة بنظام التكرار المتباعد",
+      "type": "object",
+      "properties": {
+        "subject": { "type": "string" },
+        "question": { "type": "string" },
+        "answer": { "type": "string" },
+        "sourceTitle": { "type": "string" },
+        "intervalDays": { "type": "integer" },
+        "easeFactor": { "type": "number" },
+        "repetitions": { "type": "integer" },
+        "dueDateMillis": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "FieldValue.serverTimestamp()" }
+      },
+      "required": [
+        "subject",
+        "question",
+        "answer",
+        "sourceTitle",
+        "intervalDays",
+        "easeFactor",
+        "repetitions",
+        "dueDateMillis",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "StudyPlan": {
+      "title": "StudyPlan",
+      "description": "خطة دراسة يومية ذكية",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "subjects": { "type": "array" },
+        "dailyMinutes": { "type": "integer" },
+        "currentLevel": { "type": "string" },
+        "examDateText": { "type": "string" },
+        "tasks": { "type": "array" },
+        "completedCount": { "type": "integer" },
+        "totalCount": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "FieldValue.serverTimestamp()" }
+      },
+      "required": [
+        "title",
+        "subjects",
+        "dailyMinutes",
+        "currentLevel",
+        "examDateText",
+        "tasks",
+        "completedCount",
+        "totalCount",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ActivityEntry": {
+      "title": "ActivityEntry",
+      "description": "عنصر في سجل آخر الأنشطة التعليمية",
+      "type": "object",
+      "properties": {
+        "kind": { "type": "string", "enum": ["tutor", "document", "quiz", "flashcard", "plan"] },
+        "title": { "type": "string" },
+        "subtitle": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "FieldValue.serverTimestamp()" }
+      },
+      "required": ["kind", "title", "subtitle", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "ملف المستخدم المعزول لكل حساب"
+    },
+    "/users/{userId}/conversations/{conversationId}": {
+      "schema": { "$ref": "#/entities/Conversation" },
+      "description": "سجل محادثات المعلم الذكي"
+    },
+    "/users/{userId}/conversations/{conversationId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/ChatMessage" },
+      "description": "رسائل المحادثة الفرعية"
+    },
+    "/users/{userId}/documents/{docId}": {
+      "schema": { "$ref": "#/entities/AnalyzedDocument" },
+      "description": "الصور وملفات PDF المحللة"
+    },
+    "/users/{userId}/quizzes/{quizId}": {
+      "schema": { "$ref": "#/entities/QuizRecord" },
+      "description": "الاختبارات الذكية ونتائجها"
+    },
+    "/users/{userId}/flashcards/{cardId}": {
+      "schema": { "$ref": "#/entities/Flashcard" },
+      "description": "بطاقات المراجعة بنظام التكرار المتباعد"
+    },
+    "/users/{userId}/studyPlans/{planId}": {
+      "schema": { "$ref": "#/entities/StudyPlan" },
+      "description": "خطط الدراسة اليومية الذكية"
+    },
+    "/users/{userId}/activities/{activityId}": {
+      "schema": { "$ref": "#/entities/ActivityEntry" },
+      "description": "آخر الأنشطة التعليمية في الرئيسية"
+    }
+  }
+}

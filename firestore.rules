@@ -1,0 +1,336 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidTimestamp(ts) {
+      return ts is timestamp && ts <= request.time;
+    }
+
+    function isBoundedStringList(list, maxLen) {
+      return list is list && list.size() <= maxLen && (list.size() == 0 || list[0] is string);
+    }
+
+    function isValidUserProfile(data) {
+      return data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 80 &&
+             data.email is string && data.email.size() <= 160 &&
+             (!('photoUrl' in data) || (data.photoUrl is string && data.photoUrl.size() <= 500)) &&
+             data.planTier in ['free', 'pro'] &&
+             data.themeMode in ['system', 'light', 'dark'] &&
+             (!('languageCode' in data) || data.languageCode in ['ar', 'en']) &&
+             data.educationLevel is string && data.educationLevel.size() <= 60 &&
+             isBoundedStringList(data.favoriteSubjects, 12) &&
+             data.completedLessonsCount is int && data.completedLessonsCount >= 0 && data.completedLessonsCount <= 100000 &&
+             data.streakDays is int && data.streakDays >= 0 && data.streakDays <= 10000 &&
+             data.dailyAiCount is int && data.dailyAiCount >= 0 && data.dailyAiCount <= 10000 &&
+             data.dailyQuizCount is int && data.dailyQuizCount >= 0 && data.dailyQuizCount <= 10000 &&
+             data.dailyAnalysisCount is int && data.dailyAnalysisCount >= 0 && data.dailyAnalysisCount <= 10000 &&
+             data.quotaDate is string && data.quotaDate.size() <= 20 &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidConversation(data) {
+      return data.title is string && data.title.size() >= 1 && data.title.size() <= 120 &&
+             data.subject is string && data.subject.size() <= 60 &&
+             data.lastMessagePreview is string && data.lastMessagePreview.size() <= 200 &&
+             data.messageCount is int && data.messageCount >= 0 && data.messageCount <= 5000 &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidChatMessage(data) {
+      return data.role in ['user', 'model'] &&
+             data.content is string && data.content.size() >= 1 && data.content.size() <= 20000 &&
+             (!('subject' in data) || (data.subject is string && data.subject.size() <= 60)) &&
+             isValidTimestamp(data.createdAt);
+    }
+
+    function isValidDocument(data) {
+      return data.title is string && data.title.size() >= 1 && data.title.size() <= 160 &&
+             (!('subject' in data) || (data.subject is string && data.subject.size() <= 60)) &&
+             data.sourceType in ['image', 'pdf'] &&
+             data.analysisMode is string && data.analysisMode.size() >= 1 && data.analysisMode.size() <= 40 &&
+             data.extractedText is string && data.extractedText.size() <= 20000 &&
+             data.summary is string && data.summary.size() <= 10000 &&
+             data.explanation is string && data.explanation.size() <= 20000 &&
+             isBoundedStringList(data.keyPoints, 30) &&
+             data.pageCount is int && data.pageCount >= 0 && data.pageCount <= 500 &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidQuiz(data) {
+      return data.subject is string && data.subject.size() >= 1 && data.subject.size() <= 80 &&
+             data.topic is string && data.topic.size() >= 1 && data.topic.size() <= 160 &&
+             data.difficulty in ['easy', 'medium', 'hard'] &&
+             isBoundedStringList(data.questionTypes, 5) &&
+             data.questionCount is int && data.questionCount >= 1 && data.questionCount <= 20 &&
+             data.questions is list && data.questions.size() <= 20 &&
+             isBoundedStringList(data.userAnswers, 20) &&
+             data.score is int && data.score >= 0 && data.score <= 20 &&
+             data.percentage is int && data.percentage >= 0 && data.percentage <= 100 &&
+             data.levelLabel is string && data.levelLabel.size() <= 60 &&
+             data.finished is bool &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidFlashcard(data) {
+      return data.subject is string && data.subject.size() >= 1 && data.subject.size() <= 80 &&
+             data.question is string && data.question.size() >= 1 && data.question.size() <= 1000 &&
+             data.answer is string && data.answer.size() >= 1 && data.answer.size() <= 4000 &&
+             data.sourceTitle is string && data.sourceTitle.size() <= 160 &&
+             data.intervalDays is int && data.intervalDays >= 0 && data.intervalDays <= 3650 &&
+             (data.easeFactor is float || data.easeFactor is int) && data.easeFactor >= 1.3 && data.easeFactor <= 4.0 &&
+             data.repetitions is int && data.repetitions >= 0 && data.repetitions <= 1000 &&
+             data.dueDateMillis is int && data.dueDateMillis >= 0 &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidStudyPlan(data) {
+      return data.title is string && data.title.size() >= 1 && data.title.size() <= 140 &&
+             isBoundedStringList(data.subjects, 12) &&
+             data.dailyMinutes is int && data.dailyMinutes >= 10 && data.dailyMinutes <= 600 &&
+             data.currentLevel is string && data.currentLevel.size() >= 1 && data.currentLevel.size() <= 60 &&
+             data.examDateText is string && data.examDateText.size() <= 40 &&
+             data.tasks is list && data.tasks.size() <= 60 &&
+             data.completedCount is int && data.completedCount >= 0 && data.completedCount <= 60 &&
+             data.totalCount is int && data.totalCount >= 0 && data.totalCount <= 60 &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidActivity(data) {
+      return data.kind in ['tutor', 'document', 'quiz', 'flashcard', 'plan'] &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 160 &&
+             data.subtitle is string && data.subtitle.size() <= 200 &&
+             isValidTimestamp(data.createdAt);
+    }
+
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+
+      allow create: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       incoming().planTier == 'free' &&
+                       incoming().keys().hasAll([
+                         'displayName', 'email', 'planTier', 'themeMode', 'educationLevel',
+                         'favoriteSubjects', 'completedLessonsCount', 'streakDays',
+                         'dailyAiCount', 'dailyQuizCount', 'dailyAnalysisCount', 'quotaDate',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'displayName', 'email', 'photoUrl', 'planTier', 'themeMode', 'languageCode',
+                         'educationLevel', 'favoriteSubjects', 'completedLessonsCount', 'streakDays',
+                         'dailyAiCount', 'dailyQuizCount', 'dailyAnalysisCount', 'quotaDate',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidUserProfile(incoming());
+
+      allow update: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       isValidUserProfile(incoming()) &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().planTier == existing().planTier &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'displayName', 'email', 'photoUrl', 'themeMode', 'languageCode',
+                         'educationLevel', 'favoriteSubjects', 'completedLessonsCount', 'streakDays',
+                         'dailyAiCount', 'dailyQuizCount', 'dailyAnalysisCount', 'quotaDate',
+                         'updatedAt'
+                       ]);
+
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      match /conversations/{conversationId} {
+        allow get: if isOwner(userId) && isValidId(conversationId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(conversationId) &&
+                         incoming().keys().hasAll(['title', 'subject', 'lastMessagePreview', 'messageCount', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['title', 'subject', 'lastMessagePreview', 'messageCount', 'createdAt', 'updatedAt']) &&
+                         isValidConversation(incoming());
+
+        allow update: if isOwner(userId) &&
+                         isValidId(conversationId) &&
+                         isValidConversation(incoming()) &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['title', 'subject', 'lastMessagePreview', 'messageCount', 'updatedAt']);
+
+        allow delete: if isOwner(userId) && isValidId(conversationId);
+
+        match /messages/{messageId} {
+          allow get: if isOwner(userId) && isValidId(conversationId) && isValidId(messageId);
+          allow list: if isOwner(userId);
+
+          allow create: if isOwner(userId) &&
+                           isValidId(conversationId) &&
+                           isValidId(messageId) &&
+                           incoming().keys().hasAll(['role', 'content', 'createdAt']) &&
+                           incoming().keys().hasOnly(['role', 'content', 'subject', 'createdAt']) &&
+                           isValidChatMessage(incoming());
+
+          allow update: if false;
+          allow delete: if isOwner(userId) && isValidId(conversationId) && isValidId(messageId);
+        }
+      }
+
+      match /documents/{docId} {
+        allow get: if isOwner(userId) && isValidId(docId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(docId) &&
+                         incoming().keys().hasAll([
+                           'title', 'sourceType', 'analysisMode', 'extractedText', 'summary',
+                           'explanation', 'keyPoints', 'pageCount', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'title', 'subject', 'sourceType', 'analysisMode', 'extractedText', 'summary',
+                           'explanation', 'keyPoints', 'pageCount', 'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidDocument(incoming());
+
+        allow update: if isOwner(userId) &&
+                         isValidId(docId) &&
+                         isValidDocument(incoming()) &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().sourceType == existing().sourceType &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'title', 'subject', 'analysisMode', 'extractedText', 'summary',
+                           'explanation', 'keyPoints', 'updatedAt'
+                         ]);
+
+        allow delete: if isOwner(userId) && isValidId(docId);
+      }
+
+      match /quizzes/{quizId} {
+        allow get: if isOwner(userId) && isValidId(quizId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(quizId) &&
+                         incoming().keys().hasAll([
+                           'subject', 'topic', 'difficulty', 'questionTypes', 'questionCount',
+                           'questions', 'userAnswers', 'score', 'percentage', 'levelLabel',
+                           'finished', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'subject', 'topic', 'difficulty', 'questionTypes', 'questionCount',
+                           'questions', 'userAnswers', 'score', 'percentage', 'levelLabel',
+                           'finished', 'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidQuiz(incoming());
+
+        allow update: if isOwner(userId) &&
+                         isValidId(quizId) &&
+                         isValidQuiz(incoming()) &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().subject == existing().subject &&
+                         incoming().topic == existing().topic &&
+                         incoming().difficulty == existing().difficulty &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'questions', 'userAnswers', 'score', 'percentage', 'levelLabel', 'finished', 'updatedAt'
+                         ]);
+
+        allow delete: if isOwner(userId) && isValidId(quizId);
+      }
+
+      match /flashcards/{cardId} {
+        allow get: if isOwner(userId) && isValidId(cardId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(cardId) &&
+                         incoming().keys().hasAll([
+                           'subject', 'question', 'answer', 'sourceTitle', 'intervalDays',
+                           'easeFactor', 'repetitions', 'dueDateMillis', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'subject', 'question', 'answer', 'sourceTitle', 'intervalDays',
+                           'easeFactor', 'repetitions', 'dueDateMillis', 'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidFlashcard(incoming());
+
+        allow update: if isOwner(userId) &&
+                         isValidId(cardId) &&
+                         isValidFlashcard(incoming()) &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'subject', 'question', 'answer', 'intervalDays', 'easeFactor',
+                           'repetitions', 'dueDateMillis', 'updatedAt'
+                         ]);
+
+        allow delete: if isOwner(userId) && isValidId(cardId);
+      }
+
+      match /studyPlans/{planId} {
+        allow get: if isOwner(userId) && isValidId(planId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(planId) &&
+                         incoming().keys().hasAll([
+                           'title', 'subjects', 'dailyMinutes', 'currentLevel', 'examDateText',
+                           'tasks', 'completedCount', 'totalCount', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'title', 'subjects', 'dailyMinutes', 'currentLevel', 'examDateText',
+                           'tasks', 'completedCount', 'totalCount', 'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidStudyPlan(incoming());
+
+        allow update: if isOwner(userId) &&
+                         isValidId(planId) &&
+                         isValidStudyPlan(incoming()) &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'title', 'subjects', 'dailyMinutes', 'currentLevel', 'examDateText',
+                           'tasks', 'completedCount', 'totalCount', 'updatedAt'
+                         ]);
+
+        allow delete: if isOwner(userId) && isValidId(planId);
+      }
+
+      match /activities/{activityId} {
+        allow get: if isOwner(userId) && isValidId(activityId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(activityId) &&
+                         incoming().keys().hasAll(['kind', 'title', 'subtitle', 'createdAt']) &&
+                         incoming().keys().hasOnly(['kind', 'title', 'subtitle', 'createdAt']) &&
+                         isValidActivity(incoming());
+
+        allow update: if false;
+        allow delete: if isOwner(userId) && isValidId(activityId);
+      }
+    }
+  }
+}

@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">فَهِّمْني</string>
+    <string name="brand_full_title">فَهِّمْني | FAHHEMNI</string>
+    <string name="brand_tagline">افهم أكثر، احفظ أقل، وتعلّم بذكاء</string>
+
+    <!-- Navigation -->
+    <string name="nav_home">الرئيسية</string>
+    <string name="nav_tutor">المعلم</string>
+    <string name="nav_analyze">تحليل</string>
+    <string name="nav_practice">التدريب</string>
+    <string name="nav_profile">حسابي</string>
+
+    <!-- Auth -->
+    <string name="auth_headline">تعلّم بذكاء، وافهم كل درس ببساطة</string>
+    <string name="auth_subtitle">معلمك العربي الذكي، محلل الصور وملفات PDF، الاختبارات التفاعلية وبطاقات المراجعة في مكان واحد آمن.</string>
+    <string name="auth_google_button">المتابعة باستخدام حساب Google</string>
+    <string name="auth_privacy_note">تُحفظ بياناتك ومحادثاتك بشكل خاص وآمن ومرتبط بحسابك فقط.</string>
+    <string name="auth_cancelled">تم إلغاء تسجيل الدخول. اضغط للمحاولة مرة أخرى.</string>
+
+    <!-- Common -->
+    <string name="retry">إعادة المحاولة</string>
+    <string name="cancel">إلغاء</string>
+    <string name="save">حفظ</string>
+    <string name="delete">حذف</string>
+    <string name="edit">تعديل</string>
+    <string name="copy">نسخ</string>
+    <string name="copied">تم نسخ النص</string>
+    <string name="close">إغلاق</string>
+    <string name="loading">جارٍ التحميل…</string>
+
+    <!-- Theme -->
+    <string name="theme_system">تلقائي (النظام)</string>
+    <string name="theme_light">الوضع النهاري</string>
+    <string name="theme_dark">الوضع الليلي</string>
+    <string name="language_arabic">العربية</string>
+    <string name="language_english_soon">English (قريباً)</string>
+
+    <!-- Plan / Quota -->
+    <string name="plan_free_badge">الباقة المجانية</string>
+    <string name="plan_pro_badge">النسخة الاحترافية</string>
+    <string name="plan_upgrade_cta">استعراض المزايا</string>
+    <string name="plan_coming_soon_note">نظام الدفع والاشتراكات غير مفعّل بعد في هذه النسخة، ويمكنك الاستمتاع بالباقة المجانية حالياً.</string>
+
+    <!-- Home -->
+    <string name="home_quick_ask_hint">اسألني أي سؤال في دراستك…</string>
+    <string name="home_quick_ask_send">إرسال</string>
+    <string name="home_action_tutor">المعلم الذكي</string>
+    <string name="home_action_camera">تصوير الدرس</string>
+    <string name="home_action_pdf">رفع ملف PDF</string>
+    <string name="home_action_quiz">إنشاء اختبار</string>
+    <string name="home_action_flashcards">بطاقات المراجعة</string>
+    <string name="home_action_plan">خطة الدراسة</string>
+    <string name="home_daily_plan_title">خطة الدراسة اليومية</string>
+    <string name="home_stats_title">تقدمك التعليمي</string>
+    <string name="home_recent_activity">آخر الأنشطة التعليمية</string>
+
+    <!-- Errors -->
+    <string name="error_generic">حدث خطأ غير متوقع. يرجى المحاولة مجدداً.</string>
+    <string name="error_network">تعذر الاتصال بالخدمة. تحقق من الإنترنت وأعد المحاولة.</string>
+    <string name="error_quota_reached">وصلت إلى الحد اليومي للباقة المجانية. يمكنك المتابعة غداً أو استعراض مزايا الباقة الاحترافية.</string>
+    <string name="camera_permission_denied">نحتاج إلى إذن الكاميرا لالتقاط صورة الدرس. يمكنك أيضاً اختيار صورة من المعرض.</string>
+</resources>

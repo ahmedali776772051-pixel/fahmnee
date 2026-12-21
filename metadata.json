@@ -1,0 +1,6 @@
+{
+  "name": "فَهِّمْني",
+  "description": "منصة تعليمية عربية ذكية تساعدك على الفهم، تحليل الصور وملفات PDF، إنشاء الاختبارات وبطاقات المراجعة، ووضع خطط دراسية.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
