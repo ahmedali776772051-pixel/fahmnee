@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">فرصتي AI</string>
-    <string name="brand_full_title">فرصتي AI | Forsati AI</string>
-    <string name="brand_tagline">منصتك العربية الذكية لاكتشاف المنح والوظائف والتدريب والعمل عن بعد</string>
+    <string name="app_name">فَهِّمْني</string>
+    <string name="brand_full_title">فَهِّمْني | FAHHEMNI</string>
+    <string name="brand_tagline">افهم أكثر، احفظ أقل، وتعلّم بذكاء</string>
 
     <!-- Navigation -->
     <string name="nav_home">الرئيسية</string>
